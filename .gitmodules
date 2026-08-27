@@ -1,0 +1,3 @@
+[submodule "contracts"]
+	path = contracts
+	url = https://github.com/minhnguyendev05/tlu-unimatrix-contracts
