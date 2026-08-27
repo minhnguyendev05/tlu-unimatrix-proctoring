@@ -1,0 +1,38 @@
+version: "3.9"
+
+services:
+  api:
+    build: ./api
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
+      DATABASE_URL: postgresql://proc:proc@db:5432/proc
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: minioadmin
+      MINIO_SECRET_KEY: minioadmin
+    ports:
+      - "8300:8000"
+    depends_on: [db, rabbitmq, minio]
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: proc
+      POSTGRES_PASSWORD: proc
+      POSTGRES_DB: proc
+    volumes:
+      - proc-db:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports: ["5672:5672", "15672:15672"]
+
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports: ["9000:9000", "9001:9001"]
+
+volumes:
+  proc-db:
